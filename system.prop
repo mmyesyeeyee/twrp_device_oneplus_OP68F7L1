@@ -1,0 +1,18 @@
+# Trustonic TEE & Gatekeeper
+ro.hardware.gatekeeper=trustonic
+ro.hardware.kmsetkey=trustonic
+ro.vendor.mtk_tee_gp_support=1
+ro.vendor.mtk_trustonic_tee_support=1
+
+# Platform
+ro.board.platform=mt6878
+ro.vendor.mediatek.platform=MT6878
+ro.product.board=k6878v1_64
+
+# Display
+ro.minui.pixel_format=BGRA_8888
+ro.sf.lcd_density=480
+
+# USB
+ro.sys.usb.storage.type=mtp
+sys.usb.controller=11201000.usb0

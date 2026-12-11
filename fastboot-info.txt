@@ -1,0 +1,21 @@
+# fastboot-info for OnePlus Turbo 6X (PYS110 / OP68F7L1)
+version 1
+flash init_boot
+flash --apply-vbmeta vbmeta
+flash vbmeta_system
+flash vbmeta_vendor
+reboot fastboot
+flash boot
+flash vendor_boot
+flash dtbo
+update-super
+flash system
+flash system_ext
+flash system_dlkm
+flash product
+flash vendor
+flash vendor_dlkm
+flash odm
+flash odm_dlkm
+if-wipe erase userdata
+if-wipe erase metadata

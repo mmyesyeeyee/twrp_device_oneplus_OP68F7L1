@@ -1,0 +1,98 @@
+# Trustonic TEE + KeyMint 3.0 AIDL + Gatekeeper V1 AIDL decryption init for PYS110 (MT6878)
+
+on init
+    mkdir /mnt/vendor/persist 0771 root root
+    mkdir /mnt/vendor/protect_f 0770 root root
+    mkdir /mnt/vendor/protect_s 0770 root root
+    mkdir /mnt/vendor/nvcfg 0771 root root
+    mkdir /mnt/vendor/nvdata 0771 root root
+    mkdir /odm/vendor/app/mcRegistry 0755 root root
+
+on fs
+    wait /dev/block/by-name/persist
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist rw wait
+    mkdir /mnt/vendor/persist/mcRegistry 0771 system system
+    mkdir /mnt/vendor/persist/keybox 0771 system system
+
+    mount ext4 /dev/block/by-name/protect1 /mnt/vendor/protect_f rw wait
+    mount ext4 /dev/block/by-name/protect2 /mnt/vendor/protect_s rw wait
+    mount ext4 /dev/block/by-name/nvcfg /mnt/vendor/nvcfg rw wait
+    mount ext4 /dev/block/by-name/nvdata /mnt/vendor/nvdata rw wait
+
+    chmod 0666 /dev/mobicore
+    chmod 0666 /dev/mobicore-user
+    chmod 0666 /dev/t-base-tui
+
+    # Start Trustonic daemon early so ro.vendor.trustonic.ready becomes true before keystore2 retries
+    start mobicore
+
+on post-fs-data
+    mkdir /data/vendor 0771 system system
+    mkdir /data/vendor/mcRegistry 0775 system system
+    mkdir /data/vendor/key_provisioning 0771 system system
+
+on property:ro.vendor.trustonic.ready=true
+    start vendor.keymint-trustonic
+    start vendor.gatekeeper-default
+
+on property:crypto.ready=1
+    start mobicore
+    start vendor.keymint-trustonic
+    start vendor.gatekeeper-default
+
+on property:ro.crypto.state=unsupported
+    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-default
+    stop mobicore
+
+on property:ro.crypto.state=unencrypted
+    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-default
+    stop mobicore
+
+on property:twrp.decrypt.done=true && property:twrp.all.users.decrypted=true
+    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-default
+    stop mobicore
+
+on property:crypto.ready=0
+    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-default
+    stop mobicore
+
+service mobicore /vendor/bin/mcDriverDaemon --P1 /mnt/vendor/persist/mcRegistry \
+    -r /vendor/app/mcRegistry/06090000000000000000000000000000.drbin \
+    -r /vendor/app/mcRegistry/020f0000000000000000000000000000.drbin \
+    -r /vendor/app/mcRegistry/05120000000000000000000000000001.drbin \
+    -r /vendor/app/mcRegistry/07150000000000000000000000000000.drbin \
+    -r /vendor/app/mcRegistry/07170000000000000000000000000000.drbin \
+    -r /vendor/app/mcRegistry/07210000000000000000000000000000.drbin \
+    -r /vendor/app/mcRegistry/08050000000000000000000000003419.drbin \
+    -r /vendor/app/mcRegistry/40188311faf343488db888ad39496f9a.drbin \
+    -r /vendor/app/mcRegistry/5020170115e016302017012521300000.drbin
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    priority -20
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.keymint-trustonic /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustonic
+    interface aidl android.hardware.security.keymint.IKeyMintDevice/default
+    interface aidl android.hardware.security.keymint.IRemotelyProvisionedComponent/default
+    interface aidl android.hardware.security.secureclock.ISecureClock/default
+    interface aidl android.hardware.security.sharedsecret.ISharedSecret/default
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-default /vendor/bin/hw/android.hardware.gatekeeper-service.trustonic
+    interface aidl android.hardware.gatekeeper.IGatekeeper/default
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    disabled
+    seclabel u:r:recovery:s0
+

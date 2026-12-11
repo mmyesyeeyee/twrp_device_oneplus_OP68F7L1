@@ -1,0 +1,43 @@
+import /init.recovery.mtk_decrypt.rc
+
+on init
+    export LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw:/system/lib64/hw
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller "11201000.usb0"
+
+on fs
+    install_keyring
+    wait /dev/block/platform/soc/112b0000.ufshci
+    symlink /dev/block/platform/soc/112b0000.ufshci /dev/block/bootdevice
+
+    # Enable OPlus USB OTG power switch
+    write /sys/class/power_supply/usb/otg_switch 1
+    write /sys/class/oplus_chg/usb/otg_switch 1
+
+    # Start A/B Boot Control and Health recovery HALs
+    start vendor.boot-default
+    start vendor.health-default
+
+on boot
+    exec u:r:recovery:s0 root root -- /system/bin/mtk_plpath_utils
+    symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
+    symlink /dev/block/mapper/pl_b /dev/block/by-name/preloader_raw_b
+
+service vendor.boot-default /system/bin/hw/android.hardware.boot-service.mtk_recovery
+    class early_hal
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    seclabel u:r:recovery:s0
+    interface aidl android.hardware.boot.IBootControl/default
+
+service vendor.health-default /system/bin/hw/android.hardware.health-service.example_recovery
+    class hal
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    capabilities WAKE_ALARM BLOCK_SUSPEND
+    file /dev/kmsg w
+    seclabel u:r:recovery:s0
+    interface aidl android.hardware.health.IHealth/default
+

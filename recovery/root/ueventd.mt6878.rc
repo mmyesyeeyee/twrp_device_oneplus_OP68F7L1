@@ -1,0 +1,11 @@
+# Trustonic TEE device nodes
+/dev/mobicore             0600   system     system
+/dev/mobicore-user        0660   system     system
+/dev/t-base-tui           0660   system     system
+/dev/teeperf              0660   system     system
+
+# Storage
+/dev/block/mmcblk0        0660   root       system
+/dev/block/mmcblk0boot0   0660   root       system
+/dev/block/mmcblk0boot1   0660   root       system
+/dev/block/mmcblk0rpmb    0660   root       system
