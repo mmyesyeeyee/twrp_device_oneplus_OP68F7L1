@@ -14,6 +14,13 @@ on fs
     write /sys/class/power_supply/usb/otg_switch 1
     write /sys/class/oplus_chg/usb/otg_switch 1
 
+    # Enable LED transient trigger for MediaTek regulator-vibrator (2.9V ERM/LRA)
+    write /sys/class/leds/vibrator/trigger "transient"
+    write /sys/class/leds/vibrator/state 1
+    chmod 0666 /sys/class/leds/vibrator/duration
+    chmod 0666 /sys/class/leds/vibrator/activate
+    chmod 0666 /sys/class/leds/vibrator/state
+
     # Start A/B Boot Control and Health recovery HALs
     start vendor.boot-default
     start vendor.health-default

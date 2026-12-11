@@ -47,7 +47,8 @@ my_manifest         /my_manifest        ext4    ro                              
 # and kept mounted for Trustonic mcDriverDaemon (do not let TWRP auto-unmount them on startup).
 
 
-# Removable storage (USB OTG)
+# Removable storage (MicroSD / TF Card & USB OTG)
+/devices/platform/soc/11240000.mmc*                         auto    auto    defaults    voldmanaged=sdcard1:auto
 /devices/platform/usb_xhci*                                 auto    vfat    defaults    voldmanaged=usbotg:auto
 /devices/platform/soc/11201000.usb0/11200000.xhci*          auto    vfat    defaults    voldmanaged=usbotg:auto
 /devices/platform/soc/11211000.usb1/11210000.xhci*          auto    vfat    defaults    voldmanaged=usbotg:auto

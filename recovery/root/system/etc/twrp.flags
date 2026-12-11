@@ -29,5 +29,8 @@
 /proinfo            emmc    /dev/block/by-name/proinfo      flags=display="Proinfo";backup=1;wipeingui=0;flashimg=0
 /logo               emmc    /dev/block/by-name/logo         flags=display="Logo";backup=1;wipeingui=0;flashimg=1
 
-# USB OTG
-/usb_otg                vfat    /dev/block/sda1 /dev/block/sda  flags=display="USB-OTG";storage;wipeingui;removable;fsflags="utf8"
+# External SD (MicroSD / TF Card via 11240000.mmc)
+/external_sd            auto    /dev/block/mmcblk0p1 /dev/block/mmcblk0 flags=display="MicroSD Card";storage;wipeingui;removable;fsflags="utf8"
+
+# USB OTG (UFS occupies sda/sdb/sdc, so USB OTG attaches at sdd)
+/usb_otg                auto    /dev/block/sdd1 /dev/block/sdd          flags=display="USB-OTG";storage;wipeingui;removable;fsflags="utf8"

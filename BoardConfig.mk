@@ -208,7 +208,6 @@ TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
-TW_FORCE_KEYMASTER_VER := true
 RECOVERY_SDCARD_ON_DATA := true
 
 # Load vendor_boot recovery modules (display, touch, TEE, UFS, USB, charging)
